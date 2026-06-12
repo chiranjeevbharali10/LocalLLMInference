@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
  
 
-app = FastAPI(title="my own LLM")
+app = FastAPI(title="LLM Inference Gateway")
 
 BACKEND_URL = "http://localhost:11434"
 
@@ -52,6 +52,7 @@ async def metrics():
     """Expose Prometheus metrics."""
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
+@app.post("/v1/chat/completions")
 
 async def chat_completions(request: Request):
     """
