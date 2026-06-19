@@ -1,0 +1,30 @@
+version: "3.8"
+
+services:
+
+  # Your FastAPI gateway
+  gateway:
+    build: ./gateway
+    ports:
+      - "8000:8000"
+    # Lets the container reach Ollama running on your Windows/WSL host
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Prometheus scrapes /metrics from the gateway every few seconds
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+
+  # Grafana reads from Prometheus and shows dashboards
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin

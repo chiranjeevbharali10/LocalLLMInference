@@ -33,7 +33,28 @@ REQUEST_LATENCY = Histogram(
     "gateway_request_latency_seconds", "Request latency in seconds", ["endpoint"]
 )
 
+# PUT MIDDLEWARE HERE
+@app.middleware("http")
+async def metrics_middleware(request: Request, call_next):
+    start = time.time()
 
+    response = await call_next(request)
+
+    latency = time.time() - start
+
+    REQUEST_COUNT.labels(
+        endpoint=request.url.path,
+        status=str(response.status_code)
+    ).inc()
+
+    REQUEST_LATENCY.labels(
+        endpoint=request.url.path
+    ).observe(latency)
+
+    return response
+
+
+####
 @app.get("/health")
 
 async def health():
