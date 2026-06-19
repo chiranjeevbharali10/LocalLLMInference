@@ -10,6 +10,8 @@ Then open http://localhost:8089 in your browser to start a test
 
 from locust import HttpUser, task, between
 
+API_KEY = "dev-secret-key"  # must match your .env
+
 
 class LLMUser(HttpUser):
     # Wait 1-3 seconds between requests, like a real user
@@ -19,6 +21,7 @@ class LLMUser(HttpUser):
     def chat(self):
         self.client.post(
             "/v1/chat/completions",
+            headers={"x-api-key": API_KEY},
             json={
                 "model": "Qwen/Qwen2.5-1.5B-Instruct",
                 "messages": [{"role": "user", "content": "Write a haiku about GPUs"}],

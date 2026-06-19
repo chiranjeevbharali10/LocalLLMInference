@@ -1,5 +1,21 @@
-project.md
-notes.txt
-todo.md
-
+# Secrets
 .env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Docker
+*.log
+
+# OS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+
+# Model downloads / caches (if any get created locally)
+*.gguf

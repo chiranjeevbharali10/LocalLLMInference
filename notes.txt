@@ -1,0 +1,54 @@
+Phase 1--- 
+
+normal backend for server client exchange--
+main.py 
+
+"""
+Client Request
+      ↓
+FastAPI receives request
+      ↓
+measure time
+      ↓
+forward request to Ollama/vLLM
+      ↓
+receive response
+      ↓
+record metrics
+      ↓
+return response
+"""
+
+You → curl → gateway:8000 → Ollama (on your host machine)
+                  ↑
+        Prometheus scrapes /metrics every 5s
+                  ↑
+        Grafana queries Prometheus → shows graphs
+
+LocalLLMinference/
+├── docker-compose.yml
+├── prometheus.yml
+└── gateway/
+    ├── Dockerfile
+    ├── main.py
+    └── requirements.txt
+
+
+Docker Compose thing 
+its basically doing docker run 
+running multiple services at once 
+
+the services that we are running rn are 
+
+FastAPI -handling request and response 
+prometheus - gives metrics for your LLM any kind of leak : 
+                GPU utilization
+requests/sec
+token throughput
+latency spikes
+failures
+memory usage
+
+
+
+grafana its nothing but graph thats it 

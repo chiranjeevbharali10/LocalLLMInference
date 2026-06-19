@@ -7,6 +7,8 @@ services:
     build: ./gateway
     ports:
       - "8000:8000"
+    env_file:
+      - .env
     # Lets the container reach Ollama running on your Windows/WSL host
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -39,5 +41,5 @@ services:
     image: grafana/grafana:latest
     ports:
       - "3000:3000"
-    environment:
-      - GF_SECURITY_ADMIN_PASSWORD=admin
+    env_file:
+      - .env 
