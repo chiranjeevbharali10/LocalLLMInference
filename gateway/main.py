@@ -7,7 +7,7 @@ from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_
 
 app = FastAPI(title="LLM Inference Gateway")
 
-BACKEND_URL = "http://localhost:11434"
+BACKEND_URL = "http://host.docker.internal:11434"
 
 """
 Client Request
