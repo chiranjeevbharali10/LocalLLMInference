@@ -7,7 +7,10 @@ from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_
 
 app = FastAPI(title="LLM Inference Gateway")
 
-BACKEND_URL = "http://host.docker.internal:11434"
+BACKEND_URL = "http://host.docker.internal:8001"
+
+
+API_KEY = "dev-secret-key"
 
 """
 Client Request
@@ -61,7 +64,8 @@ async def health():
     """Basic liveness check + check backend is reachable."""
     try:
         async with httpx.AsyncClient(timeout=5) as client:
-            resp = await client.get(f"{BACKEND_URL}/api/tags")
+            resp = await client.get(f"{BACKEND_URL}/v1/models")
+           # resp = await client.get(f"{BACKEND_URL}/api/tags")
         backend_ok = resp.status_code == 200
     except Exception:
         backend_ok = False
@@ -73,58 +77,24 @@ async def metrics():
     """Expose Prometheus metrics."""
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
-@app.post("/v1/chat/completions")
 
+
+@app.post("/v1/chat/completions")
 async def chat_completions(request: Request):
     """
-    Proxy chat requests to Ollama.
- 
-    Accepts OpenAI-style body:
-    {
-      "model": "llama3",
-      "messages": [{"role": "user", "content": "hi"}],
-      "stream": false
-    }
- 
-    Converts to Ollama's /api/chat format and returns the response.
+    Proxy chat requests to vLLM.
+
+    vLLM already speaks OpenAI's API format, so we just forward
+    the request body untouched and pass the response straight back.
     """
     body = await request.json()
-    endpoint = "/v1/chat/completions"
-    start = time.time()
- 
-    ollama_payload = {
-        "model": body.get("model", "llama3"),
-        "messages": body.get("messages", []),
-        "stream": body.get("stream", False),
-    }
- 
+    if API_KEY and request.headers.get("x-api-key") != API_KEY:
+        return JSONResponse(status_code=401, content={"error": "Invalid or missing API key"})
     try:
         async with httpx.AsyncClient(timeout=120) as client:
-            resp = await client.post(f"{BACKEND_URL}/api/chat", json=ollama_payload)
+            resp = await client.post(f"{BACKEND_URL}/v1/chat/completions", json=body)
         resp.raise_for_status()
-        data = resp.json()
- 
-        REQUEST_COUNT.labels(endpoint=endpoint, status="success").inc()
-        REQUEST_LATENCY.labels(endpoint=endpoint).observe(time.time() - start)
- 
-        # Reshape Ollama response into an OpenAI-ish shape
-        return {
-            "model": data.get("model"),
-            "choices": [
-                {
-                    "message": data.get("message", {}),
-                    "finish_reason": "stop" if data.get("done") else None,
-                }
-            ],
-            "usage": {
-                "prompt_tokens": data.get("prompt_eval_count"),
-                "completion_tokens": data.get("eval_count"),
-            },
-        }
- 
+        return resp.json()
+
     except Exception as e:
-        REQUEST_COUNT.labels(endpoint=endpoint, status="error").inc()
-        REQUEST_LATENCY.labels(endpoint=endpoint).observe(time.time() - start)
         return JSONResponse(status_code=502, content={"error": str(e)})
-
-
