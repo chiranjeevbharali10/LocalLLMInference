@@ -3,14 +3,16 @@ import httpx
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
- 
+from dotenv import load_dotenv 
+import os 
 
+load_dotenv()
 app = FastAPI(title="LLM Inference Gateway")
 
-BACKEND_URL = "http://host.docker.internal:8001"
+BACKEND_URL = os.getenv("BACKEND_URL")
 
 
-API_KEY = "dev-secret-key"
+API_KEY = os.getenv("API_KEY")
 
 """
 Client Request
